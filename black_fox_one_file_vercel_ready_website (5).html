@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BlackFox — CEO SHUBHAM SAMBHARWAL</title>
+  <meta name="description" content="BlackFox — Professional, universe-themed trading journal: charts, logs, goals and psychology." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root{
+      --bg-1:#03040a; --bg-2:#071029; --card:#071226;
+      --muted: rgba(230,238,248,0.75);
+      --glass: rgba(255,255,255,0.04);
+      --accent-1:#6d28d9; --accent-2:#0ea5e9;
+      --radius:14px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;}
+    body{font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; margin:0;background:linear-gradient(180deg,var(--bg-1),var(--bg-2));color:var(--muted);-webkit-font-smoothing:antialiased;}
+    .container{max-width:1200px;margin:0 auto;padding:28px}
+
+    /* Background layers */
+    .cosmic{position:fixed;inset:0;z-index:-3;pointer-events:none;background-image: radial-gradient(900px 400px at 75% 10%, rgba(109,40,217,.18), transparent), radial-gradient(900px 500px at 20% 40%, rgba(14,165,233,.12), transparent);}
+    canvas#particles{position:fixed;inset:0;z-index:-2;pointer-events:none}
+
+    /* Top nav */
+    header{display:flex;align-items:center;justify-content:space-between;padding:12px 0}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--accent-1),var(--accent-2));box-shadow:0 8px 30px rgba(13,27,54,0.6)}
+    nav a{color:var(--muted);text-decoration:none;margin-left:18px;font-weight:500}
+
+    /* Layout */
+    .layout{display:grid;grid-template-columns:260px 1fr;gap:24px;margin-top:18px}
+    @media(max-width:900px){.layout{grid-template-columns:1fr;}.sidebar{order:2}.main{order:1}}
+
+    /* Sidebar */
+    .sidebar{background:var(--glass);border:1px solid rgba(255,255,255,0.06);backdrop-filter:blur(12px);padding:18px;border-radius:var(--radius)}
+    .kpi{display:flex;flex-direction:column;gap:10px}
+    .kpi .item{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:12px;border-radius:12px}
+    .btn{padding:10px 14px;border-radius:12px;border:0;cursor:pointer}
+    .btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted)}
+    .btn-primary{background:linear-gradient(90deg,var(--accent-1),var(--accent-2));color:white}
+
+    /* Main content */
+    .card{background:var(--glass);border:1px solid rgba(255,255,255,0.06);padding:18px;border-radius:16px}
+    .headline{display:flex;align-items:center;justify-content:space-between}
+    .grid-2{display:grid;grid-template-columns:1fr 360px;gap:18px;margin-top:16px}
+    @media(max-width:900px){.grid-2{grid-template-columns:1fr}.hide-sm{display:none}}
+
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:10px;text-align:left;border-bottom:1px solid rgba(255,255,255,0.03);font-size:14px}
+
+    /* small UI polish */
+    .muted{color:rgba(230,238,248,0.6);font-size:13px}
+    .tag{padding:6px 10px;border-radius:10px;background:rgba(255,255,255,0.03);font-size:13px}
+    footer{margin-top:28px;text-align:center;color:rgba(230,238,248,0.6);font-size:13px}
+  </style>
+</head>
+<body>
+  <div class="cosmic"></div>
+  <canvas id="particles"></canvas>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden>
+          <svg width="28" height="28" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g1a" x1="0" x2="1"><stop offset="0" stop-color="#6d28d9"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient></defs><path d="M32 6 L46 22 L38 24 L34 18 L30 24 L22 22 Z" fill="url(#g1a)"/></svg>
+        </div>
+        <div>
+          <div style="font-weight:700">BlackFox</div>
+          <div class="muted">Universal Trading Journal</div>
+        </div>
+      </div>
+
+      <nav class="hide-sm">
+        <a href="#home">Home</a>
+        <a href="#dashboard">Dashboard</a>
+        <a href="#trades">Trades</a>
+        <a href="#journal">Journal</a>
+        <a href="#goals">Goals</a>
+        <a href="#about">About</a>
+      </nav>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div>
+            <div style="font-weight:700">Overview</div>
+            <div class="muted" style="margin-top:4px">Quick insights</div>
+          </div>
+          <div>
+            <button id="backupBtn" class="btn btn-ghost">Backup</button>
+          </div>
+        </div>
+
+        <div class="kpi" style="margin-top:14px">
+          <div class="item">
+            <div class="muted">Equity</div>
+            <div style="font-weight:700;font-size:20px;margin-top:6px">$3,200</div>
+          </div>
+          <div class="item">
+            <div class="muted">Win rate</div>
+            <div style="font-weight:700;font-size:20px;margin-top:6px">62%</div>
+          </div>
+          <div class="item">
+            <div class="muted">Trades</div>
+            <div style="font-weight:700;font-size:20px;margin-top:6px" id="tradeCountSide">0</div>
+          </div>
+        </div>
+
+        <div style="margin-top:16px">
+          <div class="muted" style="margin-bottom:8px">Quick actions</div>
+          <div style="display:flex;gap:8px;flex-direction:column">
+            <button id="openUpload" class="btn btn-primary">New Trade</button>
+            <button id="openJournal" class="btn btn-ghost">New Journal</button>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <!-- Dashboard -->
+        <section id="dashboard" class="card">
+          <div class="headline">
+            <div>
+              <div style="font-size:18px;font-weight:700">Dashboard</div>
+              <div class="muted">Overview of performance, recent trades, and goals</div>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button id="importBtn" class="btn btn-ghost">Import</button>
+              <button id="downloadJson" class="btn btn-ghost">Export</button>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <div style="display:flex;gap:12px;align-items:center;margin-top:12px">
+                <div style="flex:1" class="card">
+                  <div style="font-size:13px;color:rgba(230,238,248,0.7)">Equity curve</div>
+                  <canvas id="equitySmall" style="width:100%;height:140px;margin-top:8px"></canvas>
+                </div>
+                <div style="width:220px" class="card hide-sm">
+                  <div style="font-size:13px;color:rgba(230,238,248,0.7)">Progress</div>
+                  <div style="margin-top:12px">
+                    <div style="background:rgba(255,255,255,0.03);height:10px;border-radius:999px;overflow:hidden"><div id="progressBar" style="width:42%;height:100%;background:linear-gradient(90deg,var(--accent-1),var(--accent-2))"></div></div>
+                    <div class="muted" style="margin-top:8px;font-size:13px">$1,000 / $10,000</div>
+                  </div>
+                </div>
+              </div>
+
+              <div style="margin-top:18px" class="card">
+                <div style="display:flex;align-items:center;justify-content:space-between">
+                  <div style="font-weight:700">Recent trades</div>
+                  <div class="muted">Last 7 days</div>
+                </div>
+                <div style="margin-top:12px;overflow:auto;max-height:240px">
+                  <table id="tradesTable">
+                    <thead><tr><th>Pair</th><th>Type</th><th>P&L</th><th>Date</th></tr></thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <aside>
+              <div class="card">
+                <div style="font-weight:700">Goals</div>
+                <div style="margin-top:8px" class="muted">Milestones for your $20 → $50k challenge</div>
+                <div style="margin-top:12px;display:flex;flex-direction:column;gap:8px">
+                  <div style="display:flex;justify-content:space-between"><div>$20 → $100</div><div class="tag" style="background:rgba(34,197,94,0.12);color:#22c55e">Done</div></div>
+                  <div style="display:flex;justify-content:space-between"><div>$100 → $1,000</div><div class="tag" style="background:rgba(34,197,94,0.12);color:#22c55e">Done</div></div>
+                  <div style="display:flex;justify-content:space-between"><div>$1,000 → $10,000</div><div id="goal3Tag" class="tag" style="background:rgba(234,179,8,0.08);color:#f59e0b">In progress</div></div>
+                  <div style="display:flex;justify-content:space-between"><div>$10,000 → $50,000</div><div id="goal4Tag" class="tag">Pending</div></div>
+                </div>
+                <div style="margin-top:12px">
+                  <button id="viewAllGoals" class="btn btn-ghost" style="width:100%">View all goals</button>
+                </div>
+              </div>
+
+              <div class="card" style="margin-top:12px">
+                <div style="font-weight:700">Quick journal</div>
+                <textarea id="quickNote" placeholder="Write a quick thought..." style="width:100%;height:84px;margin-top:8px;padding:10px;border-radius:10px;background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted)"></textarea>
+                <div style="margin-top:8px;display:flex;gap:8px"><button id="saveQuick" class="btn btn-primary">Save</button><button id="clearQuick" class="btn btn-ghost">Clear</button></div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- Trades Section (detailed) -->
+        <section id="trades" class="card" style="margin-top:18px">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div style="font-weight:700">Trades</div>
+            <div style="display:flex;gap:8px"><input id="searchTrade" placeholder="Search pair or note" style="background:transparent;border:1px solid rgba(255,255,255,0.04);padding:8px;border-radius:10px;color:var(--muted)"/></div>
+          </div>
+
+          <div style="margin-top:12px;overflow:auto">
+            <table id="tradesTableFull"><thead><tr><th>Pair</th><th>Type</th><th>Size</th><th>P&L</th><th>Note</th><th>Date</th><th></th></tr></thead><tbody></tbody></table>
+          </div>
+
+          <div style="margin-top:12px;display:flex;gap:8px">
+            <label class="btn btn-ghost" style="cursor:pointer">Upload images<input id="fileInput" type="file" accept="image/*" multiple style="display:none"/></label>
+            <button id="newTradeBtn" class="btn btn-primary">Add Trade</button>
+          </div>
+        </section>
+
+        <!-- Journal Section -->
+        <section id="journal" class="card" style="margin-top:18px">
+          <div style="display:flex;align-items:center;justify-content:space-between"><div style="font-weight:700">Journal</div><div class="muted">Reflect and track your psychology</div></div>
+          <div style="margin-top:12px"><textarea id="journalArea" style="width:100%;height:120px;padding:12px;border-radius:12px;background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted)" placeholder="How was your trading day?"></textarea></div>
+          <div style="margin-top:10px;display:flex;gap:8px"><button id="saveJournal" class="btn btn-primary">Save entry</button><button id="clearJournal" class="btn btn-ghost">Clear</button></div>
+        </section>
+
+      </main>
+    </div>
+
+    <footer>
+      <div>© 2025 BlackFox. CEO SHUBHAM SAMBHARWAL. Built with ❤️. Deployed on Vercel.</div>
+    </footer>
+  </div>
+
+  <script>
+    // --- Charts ---
+    const equitySmall = document.getElementById('equitySmall').getContext('2d');
+    const equityChart = new Chart(equitySmall, { type:'line', data:{ labels:['D1','D2','D3','D4','D5','D6'], datasets:[{ data:[20,60,180,420,1200,3200], tension:.4, borderWidth:3, pointRadius:0, borderColor:'#0ea5e9', backgroundColor:'rgba(14,165,233,0.12)', fill:true }] }, options:{ plugins:{legend:{display:false}}, scales:{x:{display:false}, y:{display:false}} } });
+
+    // --- Particles ---
+    const canvas = document.getElementById('particles'); const ctx = canvas.getContext('2d'); let W = canvas.width = innerWidth, H = canvas.height = innerHeight; window.addEventListener('resize', ()=>{ W=canvas.width=innerWidth; H=canvas.height=innerHeight; initParticles(); });
+    let particles = [];
+    function initParticles(){ particles=[]; const n = Math.min(160, Math.floor(W*H/40000)); for(let i=0;i<n;i++){ particles.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.6+0.3,vx:(Math.random()-0.5)*0.4,vy:(Math.random()-0.5)*0.4,a:Math.random()*0.9+0.1}); } }
+    function loop(){ ctx.clearRect(0,0,W,H); particles.forEach(p=>{ ctx.globalAlpha = p.a; ctx.beginPath(); ctx.fillStyle='white'; ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill(); p.x+=p.vx; p.y+=p.vy; if(p.x<0) p.x=W; if(p.x>W) p.x=0; if(p.y<0) p.y=H; if(p.y>H) p.y=0; }); requestAnimationFrame(loop); }
+    initParticles(); loop();
+
+    // --- Local storage models ---
+    function read(key, fallback){ try{ return JSON.parse(localStorage.getItem(key))||fallback }catch{ return fallback } }
+    function write(key, val){ localStorage.setItem(key, JSON.stringify(val)) }
+
+    // Trades model
+    let trades = read('bf_trades', []);
+    function renderTrades(){ const tbody = document.querySelector('#tradesTable tbody'); const full = document.querySelector('#tradesTableFull tbody'); tbody.innerHTML=''; full.innerHTML=''; trades.forEach((t,i)=>{ const tr = document.createElement('tr'); tr.innerHTML=`<td>${t.pair}</td><td>${t.type}</td><td>${t.pnl}</td><td>${new Date(t.at).toLocaleDateString()}</td>`; tbody.appendChild(tr);
+      const tr2 = document.createElement('tr'); tr2.innerHTML=`<td>${t.pair}</td><td>${t.type}</td><td>${t.size || ''}</td><td>${t.pnl}</td><td>${t.note || ''}</td><td>${new Date(t.at).toLocaleString()}</td><td><button data-idx="${i}" class="btn btn-ghost">Del</button></td>`; full.appendChild(tr2);
+    }); document.getElementById('tradeCountSide').textContent = trades.length; document.getElementById('tradeCount').textContent = trades.length; }
+
+    // load
+    renderTrades();
+
+    // Add trade flow (simple prompt-based for this single-file)
+    document.getElementById('newTradeBtn').addEventListener('click', ()=>{
+      const pair = prompt('Pair (e.g. XAUUSD)'); if(!pair) return; const type = prompt('Type (Buy/Sell)', 'Buy'); const size = prompt('Size (e.g. 0.1 lot)', '1'); const pnl = prompt('P&L (e.g. +20 or -5)', '+0'); const note = prompt('Note (optional)'); const t = { pair, type, size, pnl, note, at: new Date().toISOString() }; trades.unshift(t); write('bf_trades', trades); renderTrades(); alert('Trade saved locally'); });
+
+    // Delete trade from full table
+    document.querySelector('#tradesTableFull tbody').addEventListener('click', (e)=>{ if(e.target && e.target.matches('button[data-idx]')){ const i = +e.target.dataset.idx; trades.splice(i,1); write('bf_trades', trades); renderTrades(); } });
+
+    // File uploads
+    const fileInput = document.getElementById('fileInput'); const dropzone = document.getElementById('dropzone'); const gallery = document.getElementById('gallery');
+    function renderGallery(){ const items = read('bf_gallery', []); gallery.innerHTML = ''; items.forEach((it,idx)=>{ const el = document.createElement('div'); el.style.background='rgba(255,255,255,0.02)'; el.style.padding='8px'; el.style.borderRadius='10px'; el.innerHTML = `<img src="${it.src}" style="width:100%;height:150px;object-fit:cover;border-radius:8px"/><div class='muted' style='margin-top:8px'>${it.note||''}</div><div style='text-align:right;margin-top:8px'><button data-idx='${idx}' class='btn btn-ghost'>Delete</button></div>`; gallery.appendChild(el); }); }
+    function saveGallery(items){ write('bf_gallery', items); renderGallery(); }
+    dropzone.addEventListener('click', ()=> fileInput.click()); dropzone.addEventListener('dragover', e=>{ e.preventDefault(); dropzone.style.borderColor='rgba(255,255,255,0.12)'; }); dropzone.addEventListener('dragleave', ()=> dropzone.style.borderColor=''); dropzone.addEventListener('drop', e=>{ e.preventDefault(); handleFiles(e.dataTransfer.files); dropzone.style.borderColor=''; }); fileInput.addEventListener('change', e=> handleFiles(e.target.files)); function handleFiles(files){ const items = read('bf_gallery', []); Array.from(files).forEach(f=>{ const r = new FileReader(); r.onload = evt=>{ items.unshift({ src: evt.target.result, note:'' }); saveGallery(items); }; r.readAsDataURL(f); }); }
+    gallery.addEventListener('click', e=>{ if(e.target && e.target.matches('button[data-idx]')){ const i = +e.target.dataset.idx; const items = read('bf_gallery', []); items.splice(i,1); saveGallery(items); } }); renderGallery();
+
+    // Journal
+    const journalArea = document.getElementById('journalArea'); document.getElementById('saveJournal').addEventListener('click', ()=>{ const entries = read('bf_journal', []); entries.unshift({ text: journalArea.value, at: new Date().toISOString() }); write('bf_journal', entries); journalArea.value=''; alert('Saved'); }); document.getElementById('clearJournal').addEventListener('click', ()=> journalArea.value='');
+
+    // Quick note
+    document.getElementById('saveQuick').addEventListener('click', ()=>{ const txt = document.getElementById('quickNote').value; if(!txt) return alert('Write something'); const entries = read('bf_journal', []); entries.unshift({ text: txt, at: new Date().toISOString() }); write('bf_journal', entries); document.getElementById('quickNote').value=''; alert('Quick note saved'); }); document.getElementById('clearQuick').addEventListener('click', ()=> document.getElementById('quickNote').value='');
+
+    // Export/Import
+    document.getElementById('downloadJson').addEventListener('click', ()=>{ const payload = { trades: trades, gallery: read('bf_gallery', []), journal: read('bf_journal', []) }; const blob = new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href=url; a.download='blackfox-backup.json'; a.click(); URL.revokeObjectURL(url); });
+    document.getElementById('importBtn').addEventListener('click', ()=>{ const inp = document.createElement('input'); inp.type='file'; inp.accept='application/json'; inp.onchange = e=>{ const f = e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload = ev=>{ try{ const obj = JSON.parse(ev.target.result); if(obj.trades) { trades = obj.trades; write('bf_trades', trades); renderTrades(); } if(obj.gallery) write('bf_gallery', obj.gallery); if(obj.journal) write('bf_journal', obj.journal); alert('Imported'); }catch(err){ alert('Invalid file'); } }; r.readAsText(f); }; inp.click(); });
+
+    // Backup button
+    document.getElementById('backupBtn').addEventListener('click', ()=>{ document.getElementById('downloadJson').click(); });
+
+    // New trade & UI shortcuts
+    document.getElementById('openUpload').addEventListener('click', ()=> document.getElementById('fileInput').click()); document.getElementById('openJournal').addEventListener('click', ()=> window.scrollTo({top:document.getElementById('journal').offsetTop-80, behavior:'smooth'}));
+
+    // Init
+    if(!localStorage.getItem('bf_trades')){ write('bf_trades', []); }
+    if(!localStorage.getItem('bf_gallery')){ write('bf_gallery', []); }
+    if(!localStorage.getItem('bf_journal')){ write('bf_journal', []); }
+    trades = read('bf_trades', []); renderTrades(); renderGallery();
+
+    // helpful: click add trade from header area
+    document.getElementById('newTradeBtn').addEventListener('click', ()=> document.getElementById('newTradeBtn').dispatchEvent(new Event('click')));
+  </script>
+</body>
+</html>
